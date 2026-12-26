@@ -1,0 +1,31 @@
+/* 页脚 */
+.site-footer {
+  margin-top: 56px;
+  padding: 30px 16px;
+  text-align: center;
+  color: var(--text-secondary);
+  background: var(--footer-bg);
+  border-top: 1px solid var(--border-color);
+}
+
+.site-footer a {
+  color: var(--text-secondary);
+  transition: color 0.2s;
+}
+
+.site-footer a:hover {
+  color: #1677ff;
+}
+
+.footer-copy {
+  font-size: 13px;
+}
+
+.footer-heart {
+  color: #eb2f96;
+}
+
+.footer-tip {
+  font-size: 12px;
+  opacity: 0.7;
+}

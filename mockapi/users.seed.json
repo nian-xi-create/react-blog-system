@@ -1,0 +1,56 @@
+[
+  {
+    "username": "admin",
+    "password": "admin123",
+    "nickname": "站长",
+    "role": "admin",
+    "aboutInfo": {
+      "name": "站长",
+      "avatar": "",
+      "intro": "热爱前端与写作，记录代码，也记录生活。",
+      "details": "本站管理员，负责维护博客内容与用户。喜欢 React、Ant Design 和一切让界面变好看的东西。",
+      "email": "admin@myblog.com",
+      "techStack": "React / JavaScript / Ant Design / Node.js",
+      "interests": "前端工程化、开源、摄影、咖啡",
+      "github": "https://github.com/",
+      "linkedin": "https://www.linkedin.com/",
+      "personalHomepage": "https://example.com"
+    }
+  },
+  {
+    "username": "pigStar",
+    "password": "123456",
+    "nickname": "pigStar",
+    "role": "user",
+    "aboutInfo": {
+      "name": "pigStar",
+      "avatar": "",
+      "intro": "在武汉读书的美食爱好者，偶尔写点前端。",
+      "details": "湖北大学学生，喜欢用代码做一点有趣的小东西，也喜欢在城市里寻找好吃的。",
+      "email": "pigstar@myblog.com",
+      "techStack": "React / Ant Design / CSS",
+      "interests": "美食、骑行、摄影、前端开发",
+      "github": "https://github.com/",
+      "linkedin": "#",
+      "personalHomepage": "#"
+    }
+  },
+  {
+    "username": "xiaotian",
+    "password": "123456",
+    "nickname": "李啸天",
+    "role": "user",
+    "aboutInfo": {
+      "name": "李啸天",
+      "avatar": "",
+      "intro": "湖北大学计算机学院学生，正在学习软件开发。",
+      "details": "喜欢折腾代码和文档，正在从 Python 走向 React。希望这个博客能记录下学习路上的每一步。",
+      "email": "xiaotian@myblog.com",
+      "techStack": "Python / C++ / React",
+      "interests": "编程、数字逻辑、读书、羽毛球",
+      "github": "https://github.com/",
+      "linkedin": "#",
+      "personalHomepage": "#"
+    }
+  }
+]

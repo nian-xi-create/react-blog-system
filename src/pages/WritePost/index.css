@@ -1,0 +1,121 @@
+/* 写文章 / 编辑文章 */
+.write-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 30px 24px 0;
+}
+
+.write-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.write-card {
+  border-radius: 18px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  box-shadow: 0 8px 30px rgba(15, 35, 70, 0.05);
+}
+
+.write-card .ant-card-body {
+  padding: 28px 32px 24px;
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.editor-tip {
+  font-size: 12px;
+}
+
+.editor-textarea {
+  font-size: 15px;
+  line-height: 1.85;
+  resize: vertical;
+}
+
+/* 富文本工具栏 */
+.editor-format-bar {
+  padding: 4px 6px;
+  border: 1px solid var(--border-color);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: var(--bg-color);
+}
+
+.editor-format-bar .ant-btn {
+  font-size: 12px;
+}
+
+/* 预览区 */
+.write-preview {
+  min-height: 360px;
+  padding: 24px 28px;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-color);
+}
+
+.preview-title {
+  margin-top: 0 !important;
+  color: var(--text-color) !important;
+}
+
+.preview-paragraph {
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--text-color);
+  text-align: justify;
+}
+
+.write-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--border-color);
+}
+
+.write-footer-tip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+@media (max-width: 767px) {
+  .write-page {
+    padding: 20px 14px 0;
+  }
+
+  .write-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .write-card .ant-card-body {
+    padding: 20px 16px;
+  }
+
+  .write-preview {
+    padding: 16px;
+  }
+
+  .editor-tip {
+    display: none;
+  }
+}

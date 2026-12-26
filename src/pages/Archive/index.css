@@ -1,0 +1,68 @@
+/* 归档页 */
+.archive-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 0;
+}
+
+.archive-header {
+  margin-bottom: 22px;
+}
+
+.archive-stats {
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  height: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+}
+
+.stat-card .ant-statistic-title {
+  font-size: 13px;
+}
+
+.archive-charts {
+  margin-bottom: 22px;
+}
+
+.chart-card {
+  height: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+}
+
+.chart-card .ant-card-head {
+  border-bottom: 1px dashed var(--border-color);
+}
+
+.archive-tree {
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+}
+
+.archive-year-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.archive-timeline {
+  padding-top: 6px;
+}
+
+@media (max-width: 767px) {
+  .archive-page {
+    padding: 20px 14px 0;
+  }
+
+  .archive-year-label {
+    font-size: 14px;
+  }
+}

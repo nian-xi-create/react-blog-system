@@ -1,0 +1,28 @@
+/* 整体布局 */
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-color);
+}
+
+.app-content {
+  flex: 1;
+  width: 100%;
+}
+
+/* Ant Design 布局在暗色模式下的背景交给 CSS 变量控制 */
+.app-layout .ant-layout {
+  background: var(--bg-color);
+}
+
+/* 统一内容卡片在暗色下的边框与背景 */
+[data-theme='dark'] .ant-card {
+  color: var(--text-color);
+}
+
+/* 让 AntD 的次要文字颜色跟随主题变量 */
+[data-theme='dark'] .ant-typography-secondary,
+[data-theme='dark'] .ant-typography.ant-typography-secondary {
+  color: var(--text-secondary) !important;
+}

@@ -1,0 +1,62 @@
+/* 登录 / 注册 */
+.auth-page {
+  min-height: 72vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 20px;
+  box-shadow: 0 18px 50px rgba(15, 35, 70, 0.12);
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+}
+
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.auth-logo {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 6px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #1677ff, #69b1ff);
+  box-shadow: 0 6px 18px rgba(22, 119, 255, 0.3);
+}
+
+.auth-switch-tip {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+}
+
+.auth-switch-tip .ant-btn-link {
+  padding: 0 4px;
+  height: auto;
+  font-size: 13px;
+}
+
+.demo-account {
+  margin-top: 22px;
+}
+
+.demo-account .ant-alert-description {
+  font-size: 12px;
+  line-height: 1.9;
+}
