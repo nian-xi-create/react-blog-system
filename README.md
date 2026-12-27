@@ -7,9 +7,10 @@
 - 接口封装：`src/api/blogApi.js`
 - 演示账号：`admin / admin123`（管理员）、`pigStar / 123456`、`xiaotian / 123456`
 ## 访问说明（线上部署与演示）
-- 线上博客网址：https://graceful-bavarois-02b51f.netlify.app （免密码直接访问，支持写文章、编辑、删除、注册登录、归档图表、暗色模式）
-- 默认演示账号（查看全站公共 10 篇文章）：`admin / admin123`（管理员，可编辑/删除全部文章）、`pigStar / 123456`、`xiaotian / 123456`
+- 线上博客网址：https://graceful-bavarois-02b51f.netlify.app （免密码直接访问，支持写文章、编辑、删除、注册登录、归档图表、管理员用户管理、暗色模式）
+- 默认演示账号（查看全站公共 10 篇文章）：`admin / admin123`（管理员，可编辑/删除全部文章，并可在「用户管理」页管理所有注册账号）、`pigStar / 123456`、`xiaotian / 123456`
 - 账号空间规则：未登录游客与上述 3 个默认账号展示全站公共文章；新注册的账号默认进入「我的空间」，只展示本人发布的文章（可从 0 篇开始创作），也可点击「全站公共文章」按钮切换浏览公共内容。
+- 管理员用户管理：使用 `admin` 登录后，点击右上角头像 →「用户管理」（或直接访问 `/admin/users`），可查看所有注册账号（用户名、昵称、角色、邮箱、文章数、状态），支持搜索与按角色/状态筛选，可禁用/启用账号、删除账号。被禁用的账号无法登录；删除账号后其已发布的文章会保留；管理员不能禁用或删除当前登录的账号。
 
 ---
 
@@ -32,19 +33,19 @@ npm run check-api    # 自检 mockAPI 资源是否建好、字段是否齐全
 
 | 阶段 | 实现情况 |
 | --- | --- |
-| 一、基础组件与页面结构 | Header / Footer / PostCard / ArchiveItem 组件拆分；`/`、`/auth`、`/post/:id`、`/archive`、`/about`、`/write`、`/edit/:id`、`*` 路由；Ant Design Layout 布局 |
+| 一、基础组件与页面结构 | Header / Footer / PostCard / ArchiveItem / RichContent 组件拆分；`/`、`/auth`、`/post/:id`、`/archive`、`/about`、`/write`、`/edit/:id`、`/admin/users`、`*` 路由；Ant Design Layout 布局 |
 | 二、状态管理与表单 | Ant Design Form 登录/注册，用户名、密码、昵称、邮箱规则校验；`AuthContext` 管理用户状态；localStorage 记住登录 |
 | 三、文章列表与详情 | 文章卡片列表、关键字搜索、分类/标签筛选、排序、Pagination 分页；详情页展示正文、标签、作者、字数、上下篇导航 |
-| 四、用户信息与归档 | “关于我”页展示并编辑个人资料、统计本人文章；归档页按年/月分组时间线展示，含分类占比与标签统计图表（Recharts） |
+| 四、用户信息与归档 | “关于我”页展示并编辑个人资料、统计本人文章；归档页按年/月分组时间线展示，含近 12 个月发文趋势柱状图与分类占比环形饼图（Recharts） |
 | 五、文章发布与编辑 | 写文章 / 编辑 / 删除；分类 + 最多 5 个标签；正文编辑与预览切换；仅作者或管理员可编辑删除 |
-| 六、路由守卫与权限 | `PrivateRoute` 保护归档、关于我、写文章、编辑页；未登录跳转登录页并通过 `state.from` 记录来源，登录后跳回；管理员角色标识与权限判断 |
+| 六、路由守卫与权限 | `PrivateRoute` 保护归档、关于我、写文章、编辑、用户管理以及 404 页面；未登录跳转登录页并通过 `state.from` 记录来源，登录后跳回；管理员角色标识与权限判断；管理员在「用户管理」页可查看全部注册账号、禁用/启用账号、删除账号（非管理员访问显示 403） |
 | 七、项目文档 | 本 README + 课程设计报告 |
 
 ### 额外加分项
 
 - **响应式设计**：`Grid.useBreakpoint` 判断断点，小屏收起为抽屉菜单，卡片列表自适应列数
 - **暗色主题**：`ThemeContext` + Ant Design `darkAlgorithm`，主题写入 localStorage
-- **图表统计**：归档页使用 Recharts 展示分类占比、标签分布
+- **图表统计**：归档页使用 Recharts 展示近 12 个月发文趋势柱状图与分类占比环形饼图
 - **搜索优化**：标题、摘要、正文、标签、作者全文匹配 + 分类/标签组合筛选
 - **动画效果**：卡片悬浮、路由切换滚动、列表渐入等过渡
 - **云端数据**：接入 mockAPI，GET/POST/PUT/DELETE 全链路，页眉显示“云端数据/本地数据”状态
@@ -61,16 +62,17 @@ my-blog-app
 ├─ public/
 ├─ src/
 │  ├─ api/
-│  │  ├─ blogApi.js          # 接口层：request / 文章 / 用户 共 8 个函数
+│  │  ├─ blogApi.js          # 接口层：request / 文章 / 用户 共 9 个函数
 │  │  └─ mockData.js         # 默认演示数据、分类常量、资料模板
 │  ├─ components/
-│  │  ├─ Header/             # 页眉：导航、主题切换、数据来源标识
+│  │  ├─ Header/             # 页眉：导航、主题切换、数据来源标识、管理员入口
 │  │  ├─ Footer/
 │  │  ├─ PostCard/           # 文章卡片
 │  │  ├─ ArchiveItem/        # 归档条目
+│  │  ├─ RichContent/        # 正文轻量 Markdown 渲染（标题/加粗/代码块等）
 │  │  └─ PrivateRoute.jsx    # 路由守卫
 │  ├─ context/
-│  │  ├─ AuthContext.jsx     # 登录、注册、资料更新、退出
+│  │  ├─ AuthContext.jsx     # 登录、注册、资料更新、管理员禁用/删除账号、退出
 │  │  ├─ PostsContext.jsx    # 文章增删改查 + 云端同步
 │  │  └─ ThemeContext.jsx    # 深浅主题
 │  ├─ pages/
@@ -80,6 +82,7 @@ my-blog-app
 │  │  ├─ Archive/            # 归档 + 图表
 │  │  ├─ About/              # 个人中心
 │  │  ├─ WritePost/          # 写文章 / 编辑
+│  │  ├─ AdminUsers/         # 用户管理（仅管理员）：账号列表、搜索筛选、禁用/启用、删除
 │  │  └─ NotFound/           # 404
 │  ├─ utils/
 │  │  ├─ format.js           # 时间、字数、头像文字
@@ -122,6 +125,7 @@ my-blog-app
 | password | String |
 | nickname | String |
 | role | String（`admin` / `user`） |
+| disabled | Boolean（管理员禁用账号时为 `true`，缺省视为正常） |
 | aboutInfo | Object（name、avatar、intro、details、email、techStack、interests、github、linkedin、personalHomepage） |
 
 `mockapi/users.seed.json` 提供了三个演示账号的导入数据（也可以留空 `[]`，直接在页面注册）。
@@ -136,7 +140,8 @@ my-blog-app
 | deletePost | DELETE | `/posts/:id` |
 | fetchUsers | GET | `/users` |
 | createUser | POST | `/users` |
-| updateUser | PUT | `/users/:id` |
+| updateUser | PUT | `/users/:id`（含管理员禁用/启用时写入 `disabled`） |
+| deleteUser | DELETE | `/users/:id`（仅管理员用户管理页调用） |
 
 ---
 
@@ -152,6 +157,9 @@ my-blog-app
 
 页眉 → 归档（按年月时间线 + 图表）
      → 关于我（资料编辑、我的文章）
+     → 头像下拉菜单 → 用户管理（仅管理员）→ /admin/users
+          → 禁用/启用账号（PUT /users/:id 的 disabled 字段）
+          → 删除账号（DELETE /users/:id，被删账号的文章保留）
 ```
 
 ---
@@ -179,4 +187,6 @@ my-blog-app
 - 本项目为课程设计作品，用户密码以明文保存在 mockAPI 中，仅用于课堂模拟登录，不具备生产级安全性。
 - 数据策略：**读**失败时回退本地缓存（页眉显示“本地数据”）；**写**失败时直接报错、不写本地，避免出现“提示发布成功但刷新后文章消失”“删掉的文章又回来”的数据错乱。
 - 云端资源建好但还没有数据时，页面保留本地示例数据并给出提示，不会突然变成空白页。
+- 管理员权限：`admin` 账号的 `role` 为 `admin`，可进入「用户管理」页（`/admin/users`）。非管理员访问该页显示 403；管理员不能禁用或删除当前登录的账号；被禁用的账号在登录时会被拦截并提示“该账号已被管理员禁用”；如果当前登录账号被其他管理员禁用，刷新后会强制退出登录。
+
 

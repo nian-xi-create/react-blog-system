@@ -1,0 +1,84 @@
+/* 用户管理（仅管理员） */
+.admin-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 0;
+}
+
+.admin-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.admin-stats {
+  margin-bottom: 20px;
+}
+
+.admin-table-card {
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  margin-bottom: 16px;
+}
+
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.admin-search {
+  width: 280px;
+  max-width: 100%;
+}
+
+.admin-count-pill {
+  margin-left: auto;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #1677ff;
+  background: rgba(22, 119, 255, 0.1);
+  white-space: nowrap;
+}
+
+.admin-user-cell {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+  min-width: 0;
+}
+
+.admin-username {
+  font-size: 12px;
+}
+
+/* 被禁用的账号整行变淡 */
+.admin-row-disabled td {
+  opacity: 0.66;
+}
+
+.admin-footer-tip {
+  padding-bottom: 12px;
+  font-size: 13px;
+}
+
+@media (max-width: 767px) {
+  .admin-page {
+    padding: 20px 14px 0;
+  }
+
+  .admin-search {
+    width: 100%;
+  }
+
+  .admin-count-pill {
+    margin-left: 0;
+  }
+}

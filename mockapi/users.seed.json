@@ -15,7 +15,8 @@
       "github": "https://github.com/",
       "linkedin": "https://www.linkedin.com/",
       "personalHomepage": "https://example.com"
-    }
+    },
+    "disabled": false
   },
   {
     "username": "pigStar",
@@ -33,7 +34,8 @@
       "github": "https://github.com/",
       "linkedin": "#",
       "personalHomepage": "#"
-    }
+    },
+    "disabled": false
   },
   {
     "username": "xiaotian",
@@ -51,6 +53,7 @@
       "github": "https://github.com/",
       "linkedin": "#",
       "personalHomepage": "#"
-    }
+    },
+    "disabled": false
   }
 ]

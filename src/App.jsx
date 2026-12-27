@@ -22,6 +22,7 @@ import PostDetail from './pages/PostDetail';
 import Archive from './pages/Archive';
 import About from './pages/About';
 import WritePost from './pages/WritePost';
+import AdminUsers from './pages/AdminUsers';
 import NotFound from './pages/NotFound';
 import { useTheme } from './context/ThemeContext';
 import './App.css';
@@ -97,8 +98,25 @@ export default function App() {
                   </PrivateRoute>
                 }
               />
+              {/* 用户管理：仅管理员可访问，页面内再做角色校验 */}
+              <Route
+                path="/admin/users"
+                element={
+                  <PrivateRoute>
+                    <AdminUsers />
+                  </PrivateRoute>
+                }
+              />
 
-              <Route path="*" element={<NotFound />} />
+              {/* 404 页面同样用 PrivateRoute 包裹（阶段六要求） */}
+              <Route
+                path="*"
+                element={
+                  <PrivateRoute>
+                    <NotFound />
+                  </PrivateRoute>
+                }
+              />
             </Routes>
           </Layout.Content>
 

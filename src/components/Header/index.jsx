@@ -28,6 +28,7 @@ import {
   LogoutOutlined,
   MenuOutlined,
   ReadOutlined,
+  TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { useAuth } from '../../context/AuthContext';
@@ -50,7 +51,7 @@ export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const screens = Grid.useBreakpoint();
-  const { user, isLoggedIn, logout } = useAuth();
+  const { user, isLoggedIn, isAdmin, logout } = useAuth();
   const { dataSource, loading: postsLoading, errorMessage } = usePosts();
   const { isDark, toggleMode } = useTheme();
   const { message } = AntApp.useApp();
@@ -74,7 +75,7 @@ export default function Header() {
     setDrawerOpen(false);
   };
 
-  /** 用户下拉菜单：个人中心、写文章、退出登录 */
+  /** 用户下拉菜单：个人中心、写文章、用户管理（仅管理员）、退出登录 */
   const userMenuItems = [
     {
       key: 'about',
@@ -86,6 +87,15 @@ export default function Header() {
       icon: <EditOutlined />,
       label: '写文章',
     },
+    ...(isAdmin
+      ? [
+          {
+            key: 'admin-users',
+            icon: <TeamOutlined />,
+            label: '用户管理',
+          },
+        ]
+      : []),
     { type: 'divider' },
     {
       key: 'logout',
@@ -98,6 +108,7 @@ export default function Header() {
   const handleUserMenuClick = ({ key }) => {
     if (key === 'about') navigate('/about');
     if (key === 'write') navigate('/write');
+    if (key === 'admin-users') navigate('/admin/users');
     if (key === 'logout') {
       logout();
       message.success('已退出登录');
@@ -247,6 +258,18 @@ export default function Header() {
               >
                 个人中心
               </Button>
+              {isAdmin && (
+                <Button
+                  block
+                  icon={<TeamOutlined />}
+                  onClick={() => {
+                    navigate('/admin/users');
+                    setDrawerOpen(false);
+                  }}
+                >
+                  用户管理
+                </Button>
+              )}
               <Button
                 block
                 danger

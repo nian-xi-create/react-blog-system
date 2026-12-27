@@ -5,9 +5,10 @@
  *   登录   —— 在用户列表里按用户名 + 密码校验（课堂模拟登录，不做加密）
  *   注册   —— POST /users 写入云端，成功后自动登录
  *   改资料 —— PUT /users/:id 更新 aboutInfo
+ *   管理员 —— 禁用/启用账号（PUT /users/:id 的 disabled 字段）、删除账号（DELETE /users/:id）
  *
  * 接口不可用时降级为本地模式（localStorage），保证断网也能演示。
- * 演示账号（admin / pigStar）始终保留，避免云端用户表为空时无法登录。
+ * 内置演示账号（admin / pigStar / xiaotian）仅在云端用户表为空或接口不可用时兜底。
  */
 import {
   createContext,
@@ -21,6 +22,7 @@ import {
 import { defaultAboutInfoTemplate, defaultUsers } from '../api/mockData';
 import {
   createUser as apiCreateUser,
+  deleteUser as apiDeleteUser,
   fetchUsers,
   updateUser as apiUpdateUser,
 } from '../api/blogApi';
@@ -40,10 +42,18 @@ function toSafeUser(user) {
   return safe;
 }
 
-/** 云端用户 + 本地演示账号合并（同名时以云端为准） */
-function mergeUsers(localUsers, cloudUsers) {
+/**
+ * 云端用户 + 本地用户合并（同名时以云端为准）
+ * includeDefaults 为 true 时把内置演示账号也并入：
+ * 仅在云端用户表为空 / 不可用时兜底，避免管理员删掉的演示账号“复活”。
+ */
+function mergeUsers(localUsers, cloudUsers, includeDefaults = false) {
   const map = new Map();
-  [...defaultUsers, ...localUsers, ...cloudUsers].forEach((item) => {
+  [
+    ...(includeDefaults ? defaultUsers : []),
+    ...localUsers,
+    ...cloudUsers,
+  ].forEach((item) => {
     if (!item?.username) return;
     const key = item.username.toLowerCase();
     // 后面的会覆盖前面的：cloud 在最后，所以云端数据优先
@@ -68,10 +78,25 @@ export function AuthProvider({ children }) {
     setLoading(true);
     try {
       const cloudUsers = await fetchUsers();
-      const merged = mergeUsers(getUsers(), cloudUsers);
+      // 云端有数据时以云端 + 本地为准；云端为空时才并入内置演示账号
+      const merged = mergeUsers(getUsers(), cloudUsers, cloudUsers.length === 0);
       setUsers(merged);
       saveUsers(merged);
       setDataSource('cloud');
+
+      // 当前登录账号被管理员禁用时，主动退出登录
+      const current = getCurrentUser();
+      if (current?.username) {
+        const fresh = merged.find(
+          (item) =>
+            item.username.toLowerCase() === current.username.toLowerCase(),
+        );
+        if (fresh?.disabled) {
+          setUser(null);
+          saveCurrentUser(null);
+        }
+      }
+
       return { ok: true, count: cloudUsers.length };
     } catch (error) {
       console.warn('用户接口不可用，已切换到本地数据：', error.message);
@@ -95,6 +120,9 @@ export function AuthProvider({ children }) {
 
     if (!target) {
       return { ok: false, message: '用户名不存在，请先注册' };
+    }
+    if (target.disabled) {
+      return { ok: false, message: '该账号已被管理员禁用，无法登录' };
     }
     if (target.password !== password) {
       return { ok: false, message: '密码错误，请重新输入' };
@@ -123,6 +151,7 @@ export function AuthProvider({ children }) {
         password: values.password,
         nickname: values.nickname.trim(),
         role: 'user',
+        disabled: false,
         // 模板默认值在前，注册信息在后覆盖
         name: values.nickname.trim(),
         email: values.email || defaultAboutInfoTemplate.email,
@@ -200,6 +229,74 @@ export function AuthProvider({ children }) {
     [user, users],
   );
 
+  /** 管理员：启用 / 禁用指定账号（写入云端 users 的 disabled 字段） */
+  const setUserDisabled = useCallback(
+    async (username, disabled) => {
+      const target = usersRef.current.find(
+        (item) => item.username.toLowerCase() === username.toLowerCase(),
+      );
+      if (!target) return { ok: false, message: '用户不存在' };
+      if (user && target.username.toLowerCase() === user.username.toLowerCase()) {
+        return { ok: false, message: '不能操作当前登录的账号' };
+      }
+      if (!target.id) {
+        return { ok: false, message: '该账号缺少云端记录，无法修改状态' };
+      }
+
+      try {
+        const updated = await apiUpdateUser(target.id, { ...target, disabled });
+        const nextUsers = usersRef.current.map((item) =>
+          item.username.toLowerCase() === username.toLowerCase()
+            ? { ...item, ...updated, disabled }
+            : item,
+        );
+        setUsers(nextUsers);
+        saveUsers(nextUsers);
+        setDataSource('cloud');
+        return {
+          ok: true,
+          message: disabled
+            ? `已禁用账号 ${target.username}，该账号将无法登录`
+            : `已启用账号 ${target.username}`,
+        };
+      } catch (error) {
+        // 写失败直接报错，不假装成功
+        return { ok: false, message: `操作失败：${error.message}` };
+      }
+    },
+    [user],
+  );
+
+  /** 管理员：删除指定账号（DELETE /users/:id），该用户的文章保留 */
+  const removeUser = useCallback(
+    async (username) => {
+      const target = usersRef.current.find(
+        (item) => item.username.toLowerCase() === username.toLowerCase(),
+      );
+      if (!target) return { ok: false, message: '用户不存在' };
+      if (user && target.username.toLowerCase() === user.username.toLowerCase()) {
+        return { ok: false, message: '不能删除当前登录的账号' };
+      }
+      if (!target.id) {
+        return { ok: false, message: '该账号缺少云端记录，无法删除' };
+      }
+
+      try {
+        await apiDeleteUser(target.id);
+        const nextUsers = usersRef.current.filter(
+          (item) => item.username.toLowerCase() !== username.toLowerCase(),
+        );
+        setUsers(nextUsers);
+        saveUsers(nextUsers);
+        setDataSource('cloud');
+        return { ok: true, message: `已删除账号 ${target.username}` };
+      } catch (error) {
+        return { ok: false, message: `删除失败：${error.message}` };
+      }
+    },
+    [user],
+  );
+
   const value = useMemo(
     () => ({
       user,
@@ -213,6 +310,8 @@ export function AuthProvider({ children }) {
       register,
       logout,
       updateProfile,
+      setUserDisabled,
+      removeUser,
     }),
     [
       user,
@@ -224,6 +323,8 @@ export function AuthProvider({ children }) {
       register,
       logout,
       updateProfile,
+      setUserDisabled,
+      removeUser,
     ],
   );
 

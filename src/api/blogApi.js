@@ -4,7 +4,7 @@
  * 页面组件不直接写 fetch，所有网络请求都集中在这里：
  *   request    —— 统一拼接地址、检查 HTTP 状态、解析 JSON
  *   fetchPosts / createPost / updatePost / deletePost  —— 文章增删改查
- *   fetchUsers / createUser / updateUser               —— 用户注册与资料更新
+ *   fetchUsers / createUser / updateUser / deleteUser  —— 用户注册、资料更新与管理员删除账号
  *
  * 另外提供 normalizePost / normalizeUser 两个转换函数：
  * mockAPI 自动生成的记录可能缺少字段、tags 可能是字符串、日期可能是 ISO 格式，
@@ -117,6 +117,8 @@ export function normalizeUser(raw = {}) {
     password: raw.password || '',
     nickname: raw.nickname || about.name || raw.username || '未命名用户',
     role: raw.role || 'user',
+    // 管理员可以禁用账号：disabled 为 true 时禁止登录
+    disabled: raw.disabled === true,
     avatar: about.avatar || '',
     intro: about.intro || '',
     details: about.details || '',
@@ -136,6 +138,7 @@ export function toApiUser(user = {}) {
     password: user.password,
     nickname: user.nickname,
     role: user.role || 'user',
+    disabled: user.disabled === true,
     aboutInfo: {
       name: user.nickname || user.username,
       avatar: user.avatar || '',
@@ -206,4 +209,9 @@ export async function updateUser(id, user) {
     body: JSON.stringify(toApiUser(user)),
   });
   return normalizeUser(updated);
+}
+
+/** 删除用户：DELETE /users/:id（仅管理员在用户管理页调用） */
+export function deleteUser(id) {
+  return request(`/users/${id}`, { method: 'DELETE' });
 }
