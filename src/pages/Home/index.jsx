@@ -32,6 +32,8 @@ import './index.css';
 
 const { Title, Paragraph } = Typography;
 const PAGE_SIZE = 6;
+// 默认演示账号：与未登录游客一样查看全站公共文章；其他新注册账号默认进入个人专属空间
+const DEFAULT_ACCOUNTS = ['admin', 'pigstar', 'xiaotian'];
 
 export default function Home() {
   const navigate = useNavigate();
@@ -43,35 +45,56 @@ export default function Home() {
   const [tag, setTag] = useState('all');
   const [sort, setSort] = useState('newest');
   const [page, setPage] = useState(1);
+  // 新注册账号的空间视图：personal = 只看我的文章，all = 浏览全站公共文章
+  const [spaceView, setSpaceView] = useState('personal');
+
+  const isDefaultAccount = !user || DEFAULT_ACCOUNTS.includes((user.username || '').toLowerCase());
+  // 新注册账号默认处于个人专属空间
+  const isFreshSpace = Boolean(user) && !isDefaultAccount && spaceView === 'personal';
+
+  const scopePosts = useMemo(
+    () => (isFreshSpace ? posts.filter((post) => post.author === user.username) : posts),
+    [isFreshSpace, posts, user],
+  );
+
+  // 切换登录账号时重置筛选条件，避免旧筛选把新账号的文章隐藏掉
+  useEffect(() => {
+    setKeyword('');
+    setCategory('all');
+    setTag('all');
+    setSort('newest');
+    setPage(1);
+    setSpaceView('personal');
+  }, [user?.username]);
 
   // 分类选项（含每个分类的文章数量，用于快捷胶囊）
   const categoryOptions = useMemo(
     () => [
-      { value: 'all', label: '全部', count: posts.length },
-      ...[...new Set(posts.map((post) => post.category))].map((item) => ({
+      { value: 'all', label: '全部', count: scopePosts.length },
+      ...[...new Set(scopePosts.map((post) => post.category))].map((item) => ({
         value: item,
         label: item,
-        count: posts.filter((post) => post.category === item).length,
+        count: scopePosts.filter((post) => post.category === item).length,
       })),
     ],
-    [posts],
+    [scopePosts],
   );
 
   const tagOptions = useMemo(
     () => [
       { value: 'all', label: '全部标签' },
-      ...[...new Set(posts.flatMap((post) => post.tags || []))]
+      ...[...new Set(scopePosts.flatMap((post) => post.tags || []))]
         .sort()
         .map((item) => ({ value: item, label: `# ${item}` })),
     ],
-    [posts],
+    [scopePosts],
   );
 
   // 筛选 + 排序，使用 useMemo 避免每次渲染重复计算
   const filteredPosts = useMemo(() => {
     const keywordLower = keyword.trim().toLowerCase();
 
-    const result = posts.filter((post) => {
+    const result = scopePosts.filter((post) => {
       if (category !== 'all' && post.category !== category) return false;
       if (tag !== 'all' && !(post.tags || []).includes(tag)) return false;
       if (!keywordLower) return true;
@@ -94,12 +117,12 @@ export default function Home() {
         ? b.date.localeCompare(a.date)
         : a.date.localeCompare(b.date),
     );
-  }, [posts, keyword, category, tag, sort]);
+  }, [scopePosts, keyword, category, tag, sort]);
 
   // 筛选条件变化时回到第一页
   useEffect(() => {
     setPage(1);
-  }, [keyword, category, tag, sort]);
+  }, [keyword, category, tag, sort, spaceView]);
 
   // 数据变少时防止页码越界
   const totalPages = Math.max(1, Math.ceil(filteredPosts.length / PAGE_SIZE));
@@ -112,7 +135,7 @@ export default function Home() {
     page * PAGE_SIZE,
   );
 
-  const tagCount = new Set(posts.flatMap((post) => post.tags || [])).size;
+  const tagCount = new Set(scopePosts.flatMap((post) => post.tags || [])).size;
   const hasFilter = Boolean(keyword.trim()) || category !== 'all' || tag !== 'all';
 
   const clearFilters = () => {
@@ -131,15 +154,17 @@ export default function Home() {
         <div className="home-hero-inner">
           <div className="hero-badge">
             <span className="hero-badge-dot" />
-            WELCOME TO MY BLOG · 记录与分享
+            {isFreshSpace ? 'MY PERSONAL SPACE · 全新专属空间' : 'WELCOME TO MY BLOG · 记录与分享'}
           </div>
           <Title level={1} className="hero-title">
-            记录代码，也记录生活
+            {isFreshSpace ? `${user.nickname || user.username} 的博客空间` : '记录代码，也记录生活'}
           </Title>
           <Paragraph className="hero-desc">
-            {user
-              ? `${user.nickname || user.username}，欢迎回来。今天也写点什么吧。在这里整理学习笔记，分享踩坑经验。`
-              : '一个用 React + Ant Design 搭建的个人博客。在这里读文章、写文章，也记录学习和生活的碎片。'}
+            {isFreshSpace
+              ? '这是一个全新的账号空间，这里默认只展示你本人发布的文章。点击「写一篇文章」发布你的第一篇作品吧！'
+              : user
+                ? `${user.nickname || user.username}，欢迎回来。今天也写点什么吧。在这里整理学习笔记，分享踩坑经验。`
+                : '一个用 React + Ant Design 搭建的个人博客。在这里读文章、写文章，也记录学习和生活的碎片。'}
           </Paragraph>
 
           <Space size={12} wrap className="hero-actions">
@@ -166,8 +191,8 @@ export default function Home() {
             <div className="hero-stat">
               <span className="hero-stat-icon"><FileTextOutlined /></span>
               <div className="hero-stat-text">
-                <strong>{posts.length}</strong>
-                <span>篇文章</span>
+                <strong>{scopePosts.length}</strong>
+                <span>{isFreshSpace ? '篇我的文章' : '篇文章'}</span>
               </div>
             </div>
             <div className="hero-stat">
@@ -195,14 +220,34 @@ export default function Home() {
             <span className="section-accent-bar" />
             <div>
               <h2 className="section-title">
-                <FireOutlined className="section-icon" /> 最新文章
+                <FireOutlined className="section-icon" /> {isFreshSpace ? '我的文章' : '最新文章'}
               </h2>
-              <p className="section-subtitle">精选前端技术与日常思考，欢迎交流</p>
+              <p className="section-subtitle">
+                {isFreshSpace
+                  ? '全新账号从这里开始，只展示你本人发布的文章'
+                  : '精选前端技术与日常思考，欢迎交流'}
+              </p>
             </div>
           </div>
-          <div className="result-meta">
+          <Space size={10} wrap>
+            {user && !isDefaultAccount && (
+              <Space.Compact>
+                <Button
+                  type={spaceView === 'personal' ? 'primary' : 'default'}
+                  onClick={() => setSpaceView('personal')}
+                >
+                  我的空间
+                </Button>
+                <Button
+                  type={spaceView === 'all' ? 'primary' : 'default'}
+                  onClick={() => setSpaceView('all')}
+                >
+                  全站公共文章
+                </Button>
+              </Space.Compact>
+            )}
             <span className="result-count-pill">共 {filteredPosts.length} 篇</span>
-          </div>
+          </Space>
         </div>
 
         <div className="toolbar-panel">
@@ -288,20 +333,40 @@ export default function Home() {
             </div>
           </>
         ) : (
-          <Empty
-            className="home-empty"
-            description={
-              <span>
-                没有找到符合条件的文章，
-                <br />
-                换个关键词试试，或者清除筛选条件。
-              </span>
-            }
-          >
-            <Button type="primary" onClick={clearFilters}>
-              清除筛选
-            </Button>
-          </Empty>
+          isFreshSpace && !hasFilter ? (
+            <Empty
+              className="home-empty"
+              description={
+                <span>
+                  欢迎加入博客！这是一个全新的账号，还没有发布过文章。
+                  <br />
+                  写下你的第一篇博客，或者去浏览全站的公共文章。
+                </span>
+              }
+            >
+              <Space size={12} wrap>
+                <Button type="primary" icon={<EditOutlined />} onClick={() => navigate('/write')}>
+                  写第一篇文章
+                </Button>
+                <Button onClick={() => setSpaceView('all')}>浏览全站公共文章</Button>
+              </Space>
+            </Empty>
+          ) : (
+            <Empty
+              className="home-empty"
+              description={
+                <span>
+                  没有找到符合条件的文章，
+                  <br />
+                  换个关键词试试，或者清除筛选条件。
+                </span>
+              }
+            >
+              <Button type="primary" onClick={clearFilters}>
+                清除筛选
+              </Button>
+            </Empty>
+          )
         )}
       </section>
     </div>
