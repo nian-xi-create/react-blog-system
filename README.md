@@ -6,12 +6,14 @@
 - 接口根地址：`https://6b1f8fdd1cafc5cf6f03d205.mockapi.io`
 - 接口封装：`src/api/blogApi.js`
 - 演示账号：`admin / admin123`（管理员）、`pigStar / 123456`、`xiaotian / 123456`
+## 访问说明（线上部署与演示）
+- 线上博客网址：https://graceful-bavarois-02b51f.netlify.app （免密码直接访问，支持写文章、编辑、删除、注册登录、归档图表、暗色模式）
+- 默认演示账号（查看全站公共 10 篇文章）：`admin / admin123`（管理员，可编辑/删除全部文章）、`pigStar / 123456`、`xiaotian / 123456`
+- 账号空间规则：未登录游客与上述 3 个默认账号展示全站公共文章；新注册的账号默认进入「我的空间」，只展示本人发布的文章（可从 0 篇开始创作），也可点击「全站公共文章」按钮切换浏览公共内容。
 
 ---
 
 ## 一、运行项目
-- GitHub 源码仓库：https://github.com/nian-xi-create/react-blog-system
-- 克隆命令：`git clone https://github.com/nian-xi-create/react-blog-system.git``n
 
 ```bash
 npm install          # 首次运行安装依赖（已有 node_modules 可跳过）
@@ -160,25 +162,15 @@ my-blog-app
 
 
 
-本项目使用 Vite，`npm run build` 产物目录是 **dist**。路由为 `BrowserRouter`，托管平台需配置 **SPA 路由回退**。
+本项目是纯前端静态站点，`npm run build` 后把 **dist** 目录上传即可。
+使用的是 `BrowserRouter`，托管平台需要配置 **SPA 路由回退**（否则刷新 `/about` 会 404）。
 
-### 方式一：Netlify（推荐，大陆可直接访问）
+- **Netlify**：把 `dist` 拖到 https://app.netlify.com/drop ；在 `public/` 建 `_redirects`，内容 `/* /index.html 200`，重新构建后上传。
+- **Cloudflare Pages**：Workers & Pages → Create → Pages → 直接上传 `dist`；无根级 404.html 时默认回退到 index.html。
+- **Vercel**：`npm i -g vercel` 后执行 `vercel --prod`，框架选 Vite，产物目录 `dist`。
 
-1. 本地执行 `npm run build`（`public/_redirects` 会自动拷进 `dist`，保证刷新子页面 404 问题不出现）。
-2. 打开 https://app.netlify.com/drop ，登录后把整个 `dist` 文件夹拖进去。
-3. 获得 `xxx.netlify.app` 正式网址，绑定在账号下永久有效。
-
-### 方式二：Cloudflare Workers（用本目录的 wrangler.jsonc）
-
-注意：Workers 自带 `not_found_handling: "single-page-application"`，与 Netlify 的 `public/_redirects` 冲突，
-上传 Workers 前请先删除 `dist/_redirects`（或临时移走 `public/_redirects` 再 build）。
-
-```bash
-npx wrangler login    # 或 npx wrangler login --device（验证码登录，不依赖本地回调）
-npx wrangler deploy  # 输出 xxx.workers.dev 网址
-```
-
-> `workers.dev` 域名在中国大陆直连可能超时，交作业给老师访问建议优先用 Netlify。
+上线后注意：浏览器的 localStorage 不跟着上传，需要在新域名重新登录；
+如果改了 `API_BASE_URL`，必须重新构建再上传。
 
 ---
 
@@ -187,5 +179,4 @@ npx wrangler deploy  # 输出 xxx.workers.dev 网址
 - 本项目为课程设计作品，用户密码以明文保存在 mockAPI 中，仅用于课堂模拟登录，不具备生产级安全性。
 - 数据策略：**读**失败时回退本地缓存（页眉显示“本地数据”）；**写**失败时直接报错、不写本地，避免出现“提示发布成功但刷新后文章消失”“删掉的文章又回来”的数据错乱。
 - 云端资源建好但还没有数据时，页面保留本地示例数据并给出提示，不会突然变成空白页。
-
 
